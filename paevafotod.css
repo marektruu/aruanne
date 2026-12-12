@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+fieldset {
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  margin: 0.75rem 0;
+  min-inline-size: 0;
+  padding: 0.75rem;
+}
+
+legend {
+  font-weight: 600;
+}
+
+img {
+  display: block;
+  margin-block-end: 0.75rem;
+  max-block-size: 24rem;
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+
+[hidden],
+p:empty {
+  display: none;
+}
+
+.olek {
+  margin-block: 0 0.65rem;
+}
+
+.nupud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button {
+  font: inherit;
+  min-block-size: 44px;
+  padding-inline: 0.75rem;
+}
