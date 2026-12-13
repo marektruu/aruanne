@@ -30,43 +30,43 @@
       <section id="paev" aria-labelledby="paeva-pealkiri">
         <h2 id="paeva-pealkiri">Päev</h2>
         <fieldset id="paevavalik" disabled>
-          <div class="kiirvalik">
-            <button type="button" data-nihe="-1" aria-pressed="false">Eile</button>
-            <button type="button" data-nihe="0" aria-pressed="false">Täna</button>
-            <button type="button" data-nihe="1" aria-pressed="false">Homme</button>
-          </div>
-          <label>Kuupäev
-            <input id="kuupaev" type="date" min="0001-01-01" max="9999-12-31">
-          </label>
+          <button type="button" data-nihe="-1" aria-pressed="false">Eile</button>
+          <button type="button" data-nihe="0" aria-pressed="false">Täna</button>
+          <button type="button" data-nihe="1" aria-pressed="false">Homme</button>
+          <label class="ekraanilugejale" for="kuupaev">Kuupäev</label>
+          <input id="kuupaev" type="date" min="0001-01-01" max="9999-12-31">
         </fieldset>
         <form id="paevavorm" method="post" autocomplete="off">
           <fieldset id="sisestus" disabled>
-            <label>Alg-km <input name="algkm" inputmode="decimal" maxlength="24"></label>
             <p class="juhis" id="soidu-juhis">Sisesta alg- ja lõpp-km või läbisõit.</p>
-            <div class="paar">
+            <div class="naidud">
+              <label>Alg-km <input name="algkm" inputmode="decimal" maxlength="24" aria-describedby="soidu-juhis"></label>
               <label>Lõpp-km <input name="loppkm" inputmode="decimal" maxlength="24" aria-describedby="soidu-juhis"></label>
               <label>Läbisõit (km) <input name="km" inputmode="decimal" maxlength="24" aria-describedby="soidu-juhis"></label>
-            </div>
-            <div class="paar">
               <label>Tangitud (l) <input name="liitrid" inputmode="decimal" maxlength="24"></label>
               <label>Tankla
                 <select name="tankla"></select>
               </label>
+              <label>Kütusejääk (l) <input name="jaak_l" inputmode="decimal" maxlength="24"></label>
             </div>
-            <label>Kütusejääk (l) <input name="jaak_l" inputmode="decimal" maxlength="24"></label>
-            <label>Märkus <textarea name="markus" rows="3"></textarea></label>
+            <details id="lisainfo">
+              <summary>Lisainfo</summary>
+              <div class="lisainfo-sisu">
+                <label>Märkus <textarea name="markus" rows="3"></textarea></label>
+                <div>
+                  <h3>Päevafotod</h3>
+                  <aruanne-paevafotod id="paevafotod"></aruanne-paevafotod>
+                </div>
+              </div>
+            </details>
             <button type="submit" class="salvesta">Salvesta päev</button>
           </fieldset>
         </form>
         <p id="teade" class="teade" role="status"></p>
-        <div class="paevafotod">
-          <h3>Päevafotod</h3>
-          <aruanne-paevafotod id="paevafotod"></aruanne-paevafotod>
-        </div>
       </section>
       <div class="korvalvaated">
-        <section id="kuu" aria-labelledby="kuu-pealkiri">
-          <h2 id="kuu-pealkiri">Kuu ülevaade</h2>
+        <details id="kuu" class="korvalvaade">
+          <summary><h2>Kuu ülevaade</h2></summary>
           <div class="kuunavi">
             <button type="button" id="eelmine-kuu" aria-label="Eelmine kuu" disabled>‹</button>
             <h3 id="kuunimi" aria-live="polite"></h3>
@@ -74,8 +74,11 @@
           </div>
           <p id="kuusumma" class="kuusumma"></p>
           <ul id="kuukanded"></ul>
-        </section>
-        <section id="eksport" aria-label="Eksport"></section>
+        </details>
+        <details id="eksport" class="korvalvaade">
+          <summary><h2>Eksport</h2></summary>
+          <div id="ekspordi-sisu"></div>
+        </details>
       </div>
     </div>
   </main>

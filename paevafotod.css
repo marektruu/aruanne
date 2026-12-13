@@ -40,5 +40,6 @@ p:empty {
 button {
   font: inherit;
   min-block-size: 44px;
+  min-inline-size: 44px;
   padding-inline: 0.75rem;
 }

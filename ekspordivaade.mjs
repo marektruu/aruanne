@@ -2,7 +2,6 @@ import { koostaEksport } from './eksport.mjs';
 
 export function lisaEkspordivaade(koht, { loePaevad, loeFotod }) {
   koht.innerHTML = `
-    <h2>Eksport</h2>
     <label>Failivorming
       <select>
         <option value="zip">ZIP</option>

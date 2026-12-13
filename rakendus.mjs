@@ -8,6 +8,9 @@ const leia = (id) => document.getElementById(id);
 const vorm = leia('paevavorm');
 const kuupaev = leia('kuupaev');
 const paevafotod = leia('paevafotod');
+const lisainfo = leia('lisainfo');
+const kuuVaade = leia('kuu');
+const ekspordiVaade = leia('eksport');
 const teade = leia('teade');
 const kiirvalikud = document.querySelectorAll('[data-nihe]');
 const arv = new Intl.NumberFormat('et', { maximumFractionDigits: 3 });
@@ -23,13 +26,20 @@ function naitaTeadet(tekst, viga = false) {
   teade.dataset.viga = viga;
 }
 
+function sulgeLisaplokid() {
+  for (const plokk of [lisainfo, kuuVaade, ekspordiVaade]) plokk.open = false;
+}
+
 function avaPaev(valik) {
   kuupaev.value = paev ?? '';
   if (!sobivKuupaev(valik)) {
     naitaTeadet('Vali kehtiv kuupäev.', true);
     return false;
   }
-  if (valik === paev) return true;
+  if (valik === paev) {
+    sulgeLisaplokid();
+    return true;
+  }
   if (muudetud && !window.confirm('Kas loobud salvestamata muudatustest?')) return false;
 
   let kirje;
@@ -40,6 +50,7 @@ function avaPaev(valik) {
     return false;
   }
   paev = valik;
+  sulgeLisaplokid();
   kuupaev.value = paev;
   paevafotod.setAttribute('kuupaev', paev);
   vorm.reset();
@@ -147,6 +158,12 @@ kuupaev.addEventListener('change', () => avaPaev(kuupaev.value));
 for (const nupp of kiirvalikud) {
   nupp.addEventListener('click', () => avaPaev(kohalikKuupaev(new Date(), Number(nupp.dataset.nihe))));
 }
+document.querySelector('nav a[href="#paev"]').addEventListener('click', sulgeLisaplokid);
+for (const vaade of [kuuVaade, ekspordiVaade]) {
+  document.querySelector(`nav a[href="#${vaade.id}"]`).addEventListener('click', () => {
+    vaade.open = true;
+  });
+}
 leia('eelmine-kuu').addEventListener('click', () => naitaKuud(nihutaKuud(kuu, -1)));
 leia('jargmine-kuu').addEventListener('click', () => naitaKuud(nihutaKuud(kuu, 1)));
 
@@ -157,7 +174,7 @@ if (avaPaev(kohalikKuupaev())) {
   leia('paevavalik').disabled = false;
   leia('sisestus').disabled = false;
 }
-lisaEkspordivaade(leia('eksport'), { loePaevad, loeFotod });
+lisaEkspordivaade(leia('ekspordi-sisu'), { loePaevad, loeFotod });
 
 const vorguta = leia('vorguta');
 function naitaPuhvriOlekut() {

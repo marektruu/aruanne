@@ -1,6 +1,6 @@
 // Rakenduse failide muutmisel suurenda versiooni.
 const EESLIIDE = `aruanne-sp:${self.registration.scope}:`;
-const PUHVER = EESLIIDE + 'v2';
+const PUHVER = EESLIIDE + 'v3';
 const LEHT = new URL('./index.html', self.registration.scope).href;
 const FAILID = new Set([
   './index.html', './stiil.css', './rakendus.mjs', './paevik.mjs', './kuupaev.mjs',
