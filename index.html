@@ -25,6 +25,7 @@
       <a href="#paev">Päev</a>
       <a href="#kuu">Kuu ülevaade</a>
       <a href="#eksport">Eksport</a>
+      <a href="#import">Impordi arvutist</a>
     </nav>
     <div class="vaated">
       <section id="paev" aria-labelledby="paeva-pealkiri">
@@ -63,6 +64,14 @@
           </fieldset>
         </form>
         <p id="teade" class="teade" role="status"></p>
+        <div id="arvuti-soidud" hidden>
+          <h3>Sõidupäevik arvutist</h3>
+          <ul></ul>
+        </div>
+        <details id="tooaeg" hidden>
+          <summary>Tööaeg</summary>
+          <ul></ul>
+        </details>
       </section>
       <div class="korvalvaated">
         <details id="kuu" class="korvalvaade">
@@ -78,6 +87,22 @@
         <details id="eksport" class="korvalvaade">
           <summary><h2>Eksport</h2></summary>
           <div id="ekspordi-sisu"></div>
+        </details>
+        <details id="import" class="korvalvaade">
+          <summary><h2>Impordi arvutist</h2></summary>
+          <form method="post">
+            <label>Arvutis loodud kuufail
+              <input name="fail" type="file" accept=".json,application/json">
+            </label>
+            <p id="impordi-kokkuvote" role="status"></p>
+            <fieldset id="impordi-valikud" hidden>
+              <legend>Telefonis juba olemas olevad päevad</legend>
+              <label><input type="radio" name="konflikt" value="sailita" checked> Säilita telefoni andmed</label>
+              <label><input type="radio" name="konflikt" value="asenda"> Kirjuta üle arvuti andmetega</label>
+              <button type="submit" class="salvesta">Salvesta import</button>
+            </fieldset>
+            <p id="impordi-olek" role="status"></p>
+          </form>
         </details>
       </div>
     </div>

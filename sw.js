@@ -1,11 +1,11 @@
 // Rakenduse failide muutmisel suurenda versiooni.
 const EESLIIDE = `aruanne-sp:${self.registration.scope}:`;
-const PUHVER = EESLIIDE + 'v3';
+const PUHVER = EESLIIDE + 'v4';
 const LEHT = new URL('./index.html', self.registration.scope).href;
 const FAILID = new Set([
   './index.html', './stiil.css', './rakendus.mjs', './paevik.mjs', './kuupaev.mjs',
   './paevafotod.mjs', './paevafotod.css', './fotohoidla.mjs', './fotode-pakkimine.mjs',
-  './ekspordivaade.mjs', './eksport.mjs', './zip.mjs',
+  './ekspordivaade.mjs', './eksport.mjs', './zip.mjs', './arvuti-import.mjs',
   './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
 ].map((tee) => new URL(tee, self.registration.scope).href));
 

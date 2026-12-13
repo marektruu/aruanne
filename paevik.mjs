@@ -39,24 +39,111 @@ export function koostaPaev(kuupaev, sisend) {
 }
 
 export function laebisoit(kirje) {
-  return kirje.km ?? (kirje.loppkm === null ? null : Math.max(0, kirje.loppkm - kirje.algkm));
+  return kirje.km ?? (kirje.loppkm == null || kirje.algkm == null
+    ? null : Math.max(0, kirje.loppkm - kirje.algkm));
 }
 
-export function salvestaPaev(kirje, hoidla = localStorage) {
-  hoidla.setItem(EESLIIDE + kirje.kuupaev, JSON.stringify(kirje));
+let uhendus;
+
+function avaHoidla() {
+  uhendus ??= new Promise((valmis, nurjus) => {
+    const paring = indexedDB.open('aruanne-mobiil-paevik', 2);
+    paring.onupgradeneeded = ({ oldVersion }) => {
+      const db = paring.result;
+      if (oldVersion < 1) {
+        const paevad = db.createObjectStore('paevad', { keyPath: 'kuupaev' });
+        for (const kirje of loeVanadPaevad(localStorage)) paevad.put(kirje);
+      }
+      if (oldVersion < 2) db.createObjectStore('tooaeg', { keyPath: 'kuupaev' });
+    };
+    paring.onsuccess = () => {
+      const db = paring.result;
+      db.onversionchange = () => { db.close(); uhendus = undefined; };
+      db.onclose = () => { uhendus = undefined; };
+      valmis(db);
+    };
+    paring.onerror = () => nurjus(paring.error);
+  }).catch((viga) => {
+    uhendus = undefined;
+    throw viga;
+  });
+  return uhendus;
 }
 
-export function loePaev(kuupaev, hoidla = localStorage) {
-  return JSON.parse(hoidla.getItem(EESLIIDE + kuupaev));
-}
-
-export function loePaevad(kuu = '', hoidla = localStorage) {
+export function loeVanadPaevad(hoidla) {
   const paevad = [];
   for (let i = 0; i < hoidla.length; i++) {
     const voti = hoidla.key(i);
     if (!voti?.startsWith(EESLIIDE)) continue;
     const kuupaev = voti.slice(EESLIIDE.length);
-    if (sobivKuupaev(kuupaev) && (!kuu || kuupaev.slice(0, 7) === kuu)) paevad.push(kuupaev);
+    if (sobivKuupaev(kuupaev)) {
+      const kirje = JSON.parse(hoidla.getItem(voti));
+      if (kirje?.kuupaev === kuupaev) paevad.push(kirje);
+    }
   }
-  return paevad.sort().map((kuupaev) => loePaev(kuupaev, hoidla)).filter(Boolean);
+  return paevad;
+}
+
+async function tehing(hoidlad, viis, toiming) {
+  const db = await avaHoidla();
+  return new Promise((valmis, nurjus) => {
+    const tx = db.transaction(hoidlad, viis);
+    tx.oncomplete = () => valmis(tulemus());
+    tx.onabort = () => nurjus(tx.error ?? new Error('Päeviku salvestustoiming katkes.'));
+    const tulemus = toiming(tx);
+  });
+}
+
+export function salvestaPaev(kirje, hoidla) {
+  if (hoidla) return hoidla.put(kirje);
+  return tehing(['paevad'], 'readwrite', (tx) => {
+    const paevad = tx.objectStore('paevad');
+    const paring = paevad.get(kirje.kuupaev);
+    paring.onsuccess = () => paevad.put({ ...paring.result, ...kirje });
+    return () => undefined;
+  });
+}
+
+export function loePaev(kuupaev) {
+  return tehing(['paevad', 'tooaeg'], 'readonly', (tx) => {
+    const paev = tx.objectStore('paevad').get(kuupaev);
+    const tooaeg = tx.objectStore('tooaeg').get(kuupaev);
+    return () => ({ ...paev.result, tooaeg: tooaeg.result?.read ?? [] });
+  });
+}
+
+export function loePaevad(kuu = '') {
+  return tehing(['paevad'], 'readonly', (tx) => {
+    const vahemik = kuu ? IDBKeyRange.bound(`${kuu}-01`, `${kuu}-31`) : undefined;
+    const paring = tx.objectStore('paevad').getAll(vahemik);
+    return () => paring.result;
+  });
+}
+
+export function impordiOtsus(vanaPaev, vanaTooaeg, kirjutaYle) {
+  const olemas = vanaPaev !== undefined || vanaTooaeg !== undefined;
+  return { olemas, asenda: !olemas || kirjutaYle };
+}
+
+export function impordiPaevad(paevad, { salvesta = false, kirjutaYle = false } = {}) {
+  return tehing(['paevad', 'tooaeg'], salvesta ? 'readwrite' : 'readonly', (tx) => {
+    const paevahoidla = tx.objectStore('paevad');
+    const tooajahoidla = tx.objectStore('tooaeg');
+    let konflikte = 0;
+    let salvestatud = 0;
+    for (const { kuupaev, arvuti, tooaeg } of paevad) {
+      const vanaPaev = paevahoidla.getKey(kuupaev);
+      const vanaTooaeg = tooajahoidla.getKey(kuupaev);
+      vanaTooaeg.onsuccess = () => {
+        const { olemas, asenda } = impordiOtsus(vanaPaev.result, vanaTooaeg.result, kirjutaYle);
+        if (olemas) konflikte++;
+        if (!salvesta || !asenda) return;
+        salvestaPaev({ kuupaev, arvuti }, paevahoidla);
+        if (tooaeg.length) tooajahoidla.put({ kuupaev, read: tooaeg });
+        else tooajahoidla.delete(kuupaev);
+        salvestatud++;
+      };
+    }
+    return () => ({ olemas: konflikte, salvestatud });
+  });
 }
